@@ -59,6 +59,8 @@ Each repository enforces it on its default branch with a ruleset: **Settings →
 
 ## Commit as the bot
 
+A pull request opened by `work.yaml` is based on, and targets, the version branch of the highest release (`1.x` for `v1.4.2`), found by [`scripts/release-branch.sh`](scripts/release-branch.sh): the default branch only in a repository without version branches, and a branch the owner names in the request (`target 1.x`) first. When it cannot tell, it asks and starts nothing.
+
 Agents never push to a default branch: they push a branch and open its pull request through `post.yaml`, which signs it. They commit as the bot with `git -c user.name='vinceamstoutz-github-ai-bot[bot]' -c user.email='359789700+vinceamstoutz-github-ai-bot[bot]@users.noreply.github.com' commit …`. GitHub then shows the bot's name and avatar; commits the bot creates through the API are also Verified.
 
 ## Setup

@@ -5,7 +5,7 @@ description: "Fixes an error reported by the error tracker (Bugsink or Sentry), 
 
 # Fixing a production error
 
-Load the `working-in-a-repository` skill and the `finding-bugs` skill first. You are checked out on the default branch. The error, its latest events and the stack trace of the newest one are in `$AGENT_CONTEXT/error.md`.
+Load the `working-in-a-repository` skill and the `finding-bugs` skill first. You are checked out on the branch named in `$AGENT_CONTEXT/base-branch.txt`, the one the last release came from, and the pull request will target it. The error, its latest events and the stack trace of the newest one are in `$AGENT_CONTEXT/error.md`.
 
 ## Privacy first
 
