@@ -26,4 +26,5 @@ base main 'main 1.x' '' > "$work/out" || status=$?
 [ "$(base main 'main 1.x 2.x' 'v2.0.0' 'Fix it, and target `1.x` please')" = 1.x ] || fail 'the branch the request names wins over the release'
 
 [ "$(base main 'main 1.x 2.x' 'v2.0.0' 'target production users first')" = 2.x ] || fail 'a named branch that does not exist is ignored'
+[ "$(base main 'main 1.x 2.x' 'v2.0.0' 'Fix the test that fails against the old data, target `1.x`')" = 1.x ] || fail 'an earlier phrase that names no branch hides the named one'
 echo 'release_branch_test: ok'

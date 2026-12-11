@@ -9,8 +9,9 @@ default=$1 branches=$2 tags=$3 request=$4
 
 exists() { grep -qxF -- "$1" "$branches"; }
 
-named=$(grep -oiE '(target(s|ing)?|onto|against|based? on)( the)?( branch)? +`?[A-Za-z0-9._/-]+' "$request" | sed 's/.*[ `]//; s/[.,]$//' | head -n 1)
-if [ -n "$named" ] && exists "$named"; then
+named=$(grep -oiE '(target(s|ing)?|onto|against|based? on)( the)?( branch)? +`?[A-Za-z0-9._/-]+' "$request" | sed 's/.*[ `]//; s/[.,]$//' \
+  | while IFS= read -r candidate; do if exists "$candidate"; then printf '%s\n' "$candidate"; break; fi; done)
+if [ -n "$named" ]; then
   printf '%s\n' "$named"
   exit 0
 fi
