@@ -190,10 +190,14 @@ jobs:
               echo "head=$(jq -r .headRefOid "$CONTEXT/pull-request.json")"
               echo "branch=$(jq -r .headRefName "$CONTEXT/pull-request.json")"; } >> "$GITHUB_OUTPUT"
           else
-            default=$(gh api "repos/$REPO" --jq .default_branch)
-            { echo "ref=$default"
-              echo "head=$(gh api "repos/$REPO/commits/$default" --jq .sha)"
-              echo "base=$default"; } >> "$GITHUB_OUTPUT"
+            gh api "repos/$REPO/branches?per_page=100" --paginate --jq '.[].name' > "$RUNNER_TEMP/branches"
+            gh api "repos/$REPO/releases?per_page=100" --jq '.[] | select((.draft or .prerelease) | not) | .tag_name' > "$RUNNER_TEMP/tags"
+            base=$(sh bot/scripts/release-branch.sh "$(gh api "repos/$REPO" --jq .default_branch)" "$RUNNER_TEMP/branches" "$RUNNER_TEMP/tags" "$CONTEXT/request.md") \
+              || { echo 'unsure-base=true' >> "$GITHUB_OUTPUT"; exit 1; }
+            printf '%s\n' "$base" > "$CONTEXT/base-branch.txt"
+            { echo "ref=$base"
+              echo "head=$(gh api "repos/$REPO/commits/$base" --jq .sha)"
+              echo "base=$base"; } >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout the repository
@@ -378,7 +382,15 @@ jobs:
           REPO: ${{ github.repository_owner }}/${{ inputs.repository }}
           NUMBER: ${{ inputs.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          UNSURE_BASE: ${{ steps.context.outputs.unsure-base }}
         run: |
+          if [ "$UNSURE_BASE" = true ]; then
+            gh api "repos/$REPO/issues/$NUMBER/comments" -f body="@vinceAmstoutz which branch should the pull request target? This repository has version branches and none matches a release, so I started nothing. Ask again and name it, such as \`target 1.x\`.
+
+          ---
+          _Posted by vinceAmstoutz GitHub AI bot · [run]($RUN_URL)_" --silent
+            exit 0
+          fi
           gh api "repos/$REPO/issues/$NUMBER/comments" -f body="@vinceAmstoutz the bot failed on this before publishing anything: see the [run]($RUN_URL).
 
           ---

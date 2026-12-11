@@ -15,6 +15,7 @@ Load the `working-in-a-repository` skill first.
 | `thread.json`            | The issue or pull request and its whole conversation.                            |
 | `pull-request.json`      | The pull request, when the comment is on one.                                    |
 | `review-thread.json`     | The code review thread, when the owner wrote in one: `path`, `line`, `comments`. |
+| `base-branch.txt`        | The branch you are on and the pull request will target, when on an issue.        |
 
 Read the whole thread, not only the last comment. The request often points at something said earlier.
 
@@ -38,7 +39,7 @@ A suggestion is a proposal to check, not an order: a finding of the bot's own re
 
 ## 4. Do the work
 
-- **On an issue**: you are on the default branch. Implement what the issue and the owner's comment ask, completely: code, tests, docs and changelog as the repository's rules require. Then write `pull-request.json` with a title and a body that follow the repository's pull request rules. The workflow opens the pull request from a new branch and links it to the issue.
+- **On an issue**: you are on the branch named in `$AGENT_CONTEXT/base-branch.txt`, the one the last release came from (or the one the owner named), which is not always the default branch. The workflow branches from it and opens the pull request against it, so name that branch and no other when you say what the pull request targets. Implement what the issue and the owner's comment ask, completely: code, tests, docs and changelog as the repository's rules require. Then write `pull-request.json` with a title and a body that follow the repository's pull request rules. The workflow opens the pull request from a new branch and links it to the issue.
 - **On a pull request**: you are on its head branch. Apply what the owner asked to this branch: review feedback, a fix, a follow-up. Stay within the pull request's scope. Propose anything larger in `summary.md` instead.
 - **In a review thread**: the thread often holds a finding of the bot's review and the owner's answer to it. "Agree, fix that" means apply the fix the thread discusses, after step 3. A question means answer it there.
 
