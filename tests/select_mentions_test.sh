@@ -21,4 +21,7 @@ reviewed=$(printf '%s' "$review" | jq -c --arg owner owner --arg bot my-bot -f "
 [ "$(printf '%s' "$reviewed" | jq -c '[.[] | {comment_id, number, is_pr, type, reply_to}]')" = '[{"comment_id":20,"number":10,"is_pr":true,"type":"review","reply_to":19},{"comment_id":21,"number":10,"is_pr":true,"type":"review","reply_to":21}]' ] || fail "review comments $(printf '%s' "$reviewed" | jq -c '[.[] | {comment_id, number, is_pr, type, reply_to}]')"
 [ "$(printf '%s' "$selected" | jq -c '.[0] | {type, reply_to}')" = '{"type":"issue","reply_to":null}' ] || fail 'issue comments keep no thread'
 
+hidden=$(printf '[%s]' "$(comment 30 owner '\u200b/bot implement it' issues 7)" | jq -c --arg owner owner --arg bot my-bot -f "$root/scripts/select-mentions.jq")
+[ "$(printf '%s' "$hidden" | jq -c '[.[].comment_id]')" = '[30]' ] || fail 'a /bot command after an invisible character'
+
 echo 'select_mentions_test: ok'

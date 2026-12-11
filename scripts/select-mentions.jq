@@ -3,7 +3,7 @@
 # A review comment keeps the thread to answer in: `reply_to` is the thread's first comment.
 [.[]
   | select(.user.login == $owner)
-  | select(.body | test("@\($bot)(?![A-Za-z0-9-])|(^|\n)\\s*/bot(?![A-Za-z0-9_-])"; "i"))
+  | select(.body | test("@\($bot)(?![A-Za-z0-9-])|(^|\n)[\\s\\p{Cf}]*/bot(?![A-Za-z0-9_-])"; "i"))
   | (.pull_request_review_id != null) as $review
   | {
       comment_id: .id,
