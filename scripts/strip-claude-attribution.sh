@@ -7,7 +7,7 @@ set -eu
 awk '
   {
     line = tolower($0)
-    if (line ~ /generated (with|by) \[?claude/ || line ~ /^[[:space:]]*co-authored-by:[[:space:]]*claude/ \
+    if (line ~ /^[[:space:]]*[^[:alnum:][:space:]]*[[:space:]]*generated (with|by) (\[claude code\]\([^)]*\)|claude code)[_*.[:space:]]*$/ || line ~ /^[[:space:]]*co-authored-by:[[:space:]]*claude/ \
       || line ~ /^[[:space:]]*claude-session:/ || line ~ /^[[:space:]]*<?https:\/\/claude\.(ai|com)\/code\/session_[^[:space:]]*>?[[:space:]]*$/) {
       stripped = 1
       next
