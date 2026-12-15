@@ -148,15 +148,12 @@ jobs:
               repository(owner: $owner, name: $name) {
                 pullRequest(number: $number) {
                   reviewThreads(first: 100) {
-                    nodes { id isResolved isOutdated path line originalLine comments(first: 20) { nodes { author { login } body } } }
+                    nodes { id isResolved resolvedBy { login } isOutdated path line originalLine comments(first: 20) { nodes { author { login } body } } }
                   }
                 }
               }
             }' \
-            | jq --arg bot "$SLUG" '[.data.repository.pullRequest.reviewThreads.nodes[]
-                | select(.comments.nodes[0].author.login as $author | $author == $bot or $author == ($bot + "[bot]"))
-                | {id, isResolved, isOutdated, path, line: (.line // .originalLine), finding: .comments.nodes[0].body,
-                   replies: [.comments.nodes[1:][] | {author: .author.login, body}]}]' > "$RUNNER_TEMP/context/previous-threads.json"
+            | jq --arg bot "$SLUG" --arg owner "${REPO%/*}" -f bot/scripts/previous-threads.jq > "$RUNNER_TEMP/context/previous-threads.json"
           printf 'Review this pull request.\n' > "$RUNNER_TEMP/context/request.md"
 
       - name: Checkout the pull request
@@ -260,6 +257,13 @@ jobs:
               echo "::error::a fixed review thread could not be resolved: $error"
             fi
           done < <(jq -c '.resolve // [] | .[] | if type == "string" then {thread: ., outcome: "fixed"} else . end' "$OUT/review.json")
+          while IFS= read -r thread; do
+            if ! error=$(gh api graphql -f id="$thread" -f query='mutation($id: ID!) { unresolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' --silent 2>&1); then
+              unresolved=$((unresolved + 1))
+              errors="$errors$error"$'\n'
+              echo "::error::a review thread an agent resolved could not be reopened: $error"
+            fi
+          done < <(jq -r --argjson resolved "$resolved" '.[] | select(.reopen and (.id | IN($resolved[]) | not)) | .id' "$CONTEXT/previous-threads.json")
           echo "Resolved $(printf '%s' "$resolved" | jq length) fixed review threads."
           title=$(jq -r '.summary' "$OUT/review.json" | head -n 1 | sed -E 's/^[-*#> ]+//; s/\*\*|__|`//g' | cut -c1-120)
           if [ "$unresolved" -gt 0 ]; then
