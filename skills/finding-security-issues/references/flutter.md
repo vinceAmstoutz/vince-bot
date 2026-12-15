@@ -1,6 +1,6 @@
 # Flutter checks
 
-Read with the checklist of [SKILL.md](../SKILL.md). The app runs on a device the attacker owns: anything shipped in the binary, stored on the device or sent over the network can be read and changed.
+Read with the checklist of [SKILL.md](../SKILL.md), and go deeper with [android.md](android.md), [ios.md](ios.md) and [mobile-backend.md](mobile-backend.md). The app runs on a device the attacker owns: anything shipped in the binary, stored on the device or sent over the network can be read and changed.
 
 Apply the web checklist to the backend the app calls, when it sits in the repository. Then walk through the sections below, one per category of the OWASP Mobile Top 10:2024, and note `none found` for a section with no result. A default named here still has to hold in the installed version: check it in `pubspec.lock` and the package's source in `~/.pub-cache` before you rely on it.
 
@@ -74,6 +74,16 @@ Judge impact by what the data is worth. A plugin storing a shopping list in plai
 - `Random()` instead of `Random.secure()` for tokens, ids that must not be guessed, nonces or keys.
 - Hard-coded keys or salts, a fixed or zero IV (`IV.fromLength(16)` in `package:encrypt`), ECB mode, MD5 or SHA-1 for passwords or signatures, home-made encryption.
 - A key stored next to the data it protects instead of in the Keystore or the Keychain.
+
+## Web build
+
+Apply when the repository has a `web/` folder or builds with `flutter build web`: the app then runs in a browser, beside the web checklist of [SKILL.md](../SKILL.md).
+
+- Tokens in `shared_preferences` or `flutter_secure_storage` on the web land in `localStorage`, readable by any script on the origin: an XSS steals the session. Prefer an `HttpOnly` cookie set by the backend.
+- `HtmlElementView`, `dart:js_interop`, `package:web` or `dart:html` code that writes input into the DOM (`innerHTML`, `setInnerHtml` without a sanitizer), `eval`, or a `postMessage` listener that does not check `event.origin`.
+- `web/index.html` without a Content Security Policy, or one with `unsafe-inline` or `unsafe-eval` beyond what the renderer needs; third-party scripts loaded without Subresource Integrity.
+- Secrets and `--dart-define` values are in `main.dart.js`, readable by anyone: the M1 rules apply with no binary to slow them down.
+- CORS on the backend opened to `*` with credentials for the web build's sake.
 
 ## Guards that stop an attack
 

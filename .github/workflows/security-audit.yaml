@@ -119,14 +119,14 @@ jobs:
           gh label list -R "$REPO" --limit 200 --json name > "$RUNNER_TEMP/context/labels.json"
           echo "private=$(gh api "repos/$REPO" --jq .private)" >> "$GITHUB_OUTPUT"
           if [ "$STACK" = flutter ]; then
-            printf 'Audit the native Android and iOS apps of this Flutter repository.\n' > "$RUNNER_TEMP/context/request.md"
+            printf 'Audit this Flutter repository: its Dart code, its native Android and iOS apps and the backend it calls.\n' > "$RUNNER_TEMP/context/request.md"
             exit 0
           fi
           test -s "$RUNNER_TEMP/security-report.json" || { echo '::error::the auditor wrote no report'; exit 1; }
           cp "$RUNNER_TEMP/security-report.json" "$RUNNER_TEMP/context/security-report.json"
           printf 'Triage the security auditor report of this repository.\n' > "$RUNNER_TEMP/context/request.md"
 
-      - name: Audit the native Android and iOS apps
+      - name: Audit the Flutter app, its native apps and its backend
         if: matrix.stack == 'flutter'
         uses: ./bot/.github/actions/run-agent
         with:

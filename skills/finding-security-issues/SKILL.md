@@ -5,7 +5,7 @@ description: "Finds exploitable security weaknesses in a web or mobile applicati
 
 # Finding security issues
 
-Report only what you can show to be exploitable or clearly unsafe, with the path from the attacker's input to the impact. In a checkout, load the `working-in-a-repository` skill first. In a Symfony application, also read [symfony.md](references/symfony.md): the entry points, sinks and guards the framework adds. In a Flutter app, also read [flutter.md](references/flutter.md): a mobile client runs on a device the attacker holds, so it adds the OWASP Mobile Top 10 to the web checklist.
+Report only what you can show to be exploitable or clearly unsafe, with the path from the attacker's input to the impact. In a checkout, load the `working-in-a-repository` skill first. In a Symfony application, also read [symfony.md](references/symfony.md): the entry points, sinks and guards the framework adds. In a Flutter app, also read [flutter.md](references/flutter.md): a mobile client runs on a device the attacker holds, so it adds the OWASP Mobile Top 10 to the web checklist. Its native apps have [android.md](references/android.md) and [ios.md](references/ios.md), and the backend it calls has [mobile-backend.md](references/mobile-backend.md).
 
 ## Never disclose in public
 
