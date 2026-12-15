@@ -9,13 +9,19 @@ permissions: {}
 
 jobs:
   repositories:
-    name: List the Symfony repositories
+    name: List the Symfony and Flutter repositories
     if: github.event_name == 'schedule' || github.actor == github.repository_owner
     runs-on: ubuntu-latest
     permissions: {}
     outputs:
       matrix: ${{ steps.list.outputs.matrix }}
     steps:
+      - name: Checkout the bot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: bot
+          persist-credentials: false
+
       - name: Create the read token
         id: token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
@@ -26,7 +32,7 @@ jobs:
           repositories: ${{ vars.BOT_REPOSITORIES }}
           permission-contents: read
 
-      - name: Keep the repositories that are Symfony applications
+      - name: Keep the repositories that are Symfony applications or Flutter apps
         id: list
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
@@ -36,15 +42,21 @@ jobs:
           selected='[]'
           for repo in $(printf '%s' "$REPOSITORIES" | tr ',' ' '); do
             if gh api "repos/$OWNER/$repo/contents/composer.json" --jq .content 2>/dev/null | base64 -d 2>/dev/null | jq -e '.require["symfony/framework-bundle"]' > /dev/null 2>&1; then
-              selected=$(printf '%s' "$selected" | jq -c --arg repo "$repo" '. + [$repo]')
+              stack=symfony
+            elif branch=$(gh api "repos/$OWNER/$repo" --jq .default_branch 2>/dev/null) \
+              && gh api "repos/$OWNER/$repo/git/trees/$branch?recursive=1" 2>/dev/null | jq -e -f bot/scripts/flutter-app.jq > /dev/null 2>&1; then
+              stack=flutter
+            else
+              continue
             fi
+            selected=$(printf '%s' "$selected" | jq -c --arg repo "$repo" --arg stack "$stack" '. + [{repository: $repo, stack: $stack}]')
           done
-          echo "matrix=$selected" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(printf '%s' "$selected" | jq -c '{include: .}')" >> "$GITHUB_OUTPUT"
 
   audit:
     name: Audit ${{ matrix.repository }}
     needs: repositories
-    if: needs.repositories.outputs.matrix != '[]'
+    if: needs.repositories.outputs.matrix != '{"include":[]}'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -53,8 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1
-      matrix:
-        repository: ${{ fromJSON(needs.repositories.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.repositories.outputs.matrix) }}
     steps:
       - name: Checkout the bot
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,6 +94,7 @@ jobs:
 
       - name: Run the Symfony Security Auditor
         id: audit
+        if: matrix.stack == 'symfony'
         continue-on-error: true
         uses: vinceamstoutz/symfony-security-auditor@2423ace629ee2e607a3bc65ffb9cc9a4bbe31df1 # 1.22.1
         env:
@@ -99,17 +111,40 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
           REPO: ${{ github.repository_owner }}/${{ matrix.repository }}
+          STACK: ${{ matrix.stack }}
         run: |
           { echo "CONTEXT=$RUNNER_TEMP/context"; echo "OUT=$RUNNER_TEMP/out"; } >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/context" "$RUNNER_TEMP/out"
-          test -s "$RUNNER_TEMP/security-report.json" || { echo '::error::the auditor wrote no report'; exit 1; }
-          cp "$RUNNER_TEMP/security-report.json" "$RUNNER_TEMP/context/security-report.json"
           gh issue list -R "$REPO" --state open --limit 300 --json number,title,labels,body > "$RUNNER_TEMP/context/open-issues.json"
           gh label list -R "$REPO" --limit 200 --json name > "$RUNNER_TEMP/context/labels.json"
           echo "private=$(gh api "repos/$REPO" --jq .private)" >> "$GITHUB_OUTPUT"
+          if [ "$STACK" = flutter ]; then
+            printf 'Audit the native Android and iOS apps of this Flutter repository.\n' > "$RUNNER_TEMP/context/request.md"
+            exit 0
+          fi
+          test -s "$RUNNER_TEMP/security-report.json" || { echo '::error::the auditor wrote no report'; exit 1; }
+          cp "$RUNNER_TEMP/security-report.json" "$RUNNER_TEMP/context/security-report.json"
           printf 'Triage the security auditor report of this repository.\n' > "$RUNNER_TEMP/context/request.md"
 
+      - name: Audit the native Android and iOS apps
+        if: matrix.stack == 'flutter'
+        uses: ./bot/.github/actions/run-agent
+        with:
+          workdir: target
+          skill: auditing-mobile-apps
+          context-dir: ${{ env.CONTEXT }}
+          out-dir: ${{ env.OUT }}
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          memory-key: ${{ secrets.BOT_MEMORY_KEY }}
+          federation-rule-id: ${{ vars.BOT_ANTHROPIC_FEDERATION_RULE_ID }}
+          organization-id: ${{ vars.BOT_ANTHROPIC_ORGANIZATION_ID }}
+          service-account-id: ${{ vars.BOT_ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          workspace-id: ${{ vars.BOT_ANTHROPIC_WORKSPACE_ID }}
+          model: ${{ vars.BOT_WORK_MODEL || 'opus' }}
+
       - name: Triage the findings
+        if: matrix.stack == 'symfony'
         uses: ./bot/.github/actions/run-agent
         with:
           workdir: target

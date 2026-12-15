@@ -61,6 +61,16 @@ for category in 'A01:2025' 'A02:2025' 'A03:2025' 'A04:2025' 'A05:2025' 'A06:2025
     || fail "finding-security-issues: the checklist has no $category item"
 done
 
+# A Flutter app is audited with its own guide, as a Symfony application is with symfony.md.
+grep -qF '[flutter.md](references/flutter.md)' "$root/skills/finding-security-issues/SKILL.md" \
+  || fail 'finding-security-issues: SKILL.md does not point a Flutter app to references/flutter.md'
+
+# The Flutter guide walks through the OWASP Mobile Top 10: no category may drop out of it.
+for category in M1 M2 M3 M4 M5 M6 M7 M8 M9 M10; do
+  grep -qE "^## $category:2024 " "$root/skills/finding-security-issues/references/flutter.md" \
+    || fail "finding-security-issues: flutter.md has no $category:2024 section"
+done
+
 # A triaged issue names its OWASP category, the one the security checklist filed it under.
 grep -qE '^- `body`, in this order: .*OWASP category' "$root/skills/triaging-security-findings/SKILL.md" \
   || fail 'triaging-security-findings: the issue body must name the OWASP category'
