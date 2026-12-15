@@ -70,6 +70,30 @@ for category in M1 M2 M3 M4 M5 M6 M7 M8 M9 M10; do
   grep -qE "^## $category:2024 " "$root/skills/finding-security-issues/references/flutter.md" \
     || fail "finding-security-issues: flutter.md has no $category:2024 section"
 done
+grep -qE '^## Web build$' "$root/skills/finding-security-issues/references/flutter.md" \
+  || fail 'finding-security-issues: flutter.md has no Web build section'
+
+# The mobile audit reads a guide per native platform.
+grep -qF '[android.md](../finding-security-issues/references/android.md)' "$root/skills/auditing-mobile-apps/SKILL.md" \
+  || fail 'auditing-mobile-apps: SKILL.md does not point to references/android.md'
+grep -qF '[ios.md](../finding-security-issues/references/ios.md)' "$root/skills/auditing-mobile-apps/SKILL.md" \
+  || fail 'auditing-mobile-apps: SKILL.md does not point to references/ios.md'
+grep -qF '[mobile-backend.md](../finding-security-issues/references/mobile-backend.md)' "$root/skills/auditing-mobile-apps/SKILL.md" \
+  || fail 'auditing-mobile-apps: SKILL.md does not point to references/mobile-backend.md'
+
+# Each native platform guide walks through every control group of the OWASP MASVS.
+for guide in android ios; do
+  for group in STORAGE CRYPTO AUTH NETWORK PLATFORM CODE RESILIENCE PRIVACY; do
+    grep -qE "^## MASVS-$group( |$)" "$root/skills/finding-security-issues/references/$guide.md" \
+      || fail "finding-security-issues: $guide.md has no MASVS-$group section"
+  done
+done
+
+# The mobile backend guide walks through the OWASP API Security Top 10.
+for category in API1 API2 API3 API4 API5 API6 API7 API8 API9 API10; do
+  grep -qE "^## $category:2023 " "$root/skills/finding-security-issues/references/mobile-backend.md" \
+    || fail "finding-security-issues: mobile-backend.md has no $category:2023 section"
+done
 
 # A triaged issue names its OWASP category, the one the security checklist filed it under.
 grep -qE '^- `body`, in this order: .*OWASP category' "$root/skills/triaging-security-findings/SKILL.md" \
