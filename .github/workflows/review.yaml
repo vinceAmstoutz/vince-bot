@@ -138,6 +138,10 @@ jobs:
           elif ! grep -q 'Before → ' "$RUNNER_TEMP/block.md"; then
             echo 'The bot description block has no Before → After list: add one unless no user does, sees or gets anything different (docs wording, links or formatting, pure refactor, tooling).' > "$RUNNER_TEMP/context/description-notes.md"
           fi
+          body=$(jq -r '.body // ""' "$RUNNER_TEMP/context/pull-request.json")
+          if [ "$body" != "$(printf '%s\n' "$body" | sh bot/scripts/strip-claude-attribution.sh)" ]; then
+            echo 'The description carries a Claude attribution (a "Generated with Claude Code" footer, a Co-Authored-By or Claude session trailer, a Claude session link): remove it.' >> "$RUNNER_TEMP/context/description-notes.md"
+          fi
           gh api "repos/$REPO/pulls/$NUMBER/files" --paginate | jq -s add > "$RUNNER_TEMP/context/files.json"
           gh api graphql -F owner="${REPO%/*}" -F name="${REPO#*/}" -F number="$NUMBER" -f query='
             query($owner: String!, $name: String!, $number: Int!) {
@@ -262,6 +266,9 @@ jobs:
             conclusion=failure
             title="$unresolved fixed review thread(s) could not be resolved"
             printf '\n\n%s fixed review thread(s) could not be resolved:\n\n%s' "$unresolved" "$errors" >> "$OUT/summary.md"
+          fi
+          if [ -s "$OUT/pr-body.md" ]; then
+            sh bot/scripts/strip-claude-attribution.sh < "$OUT/pr-body.md" > "$RUNNER_TEMP/pr-body.md" && mv "$RUNNER_TEMP/pr-body.md" "$OUT/pr-body.md"
           fi
           if [ -s "$OUT/pr-body.md" ] && [ "$(jq -r .approved "$OUT/verdict.json")" = true ]; then
             current=$(gh api "repos/$REPO/pulls/$NUMBER" --jq '.body // ""')
