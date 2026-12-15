@@ -3,6 +3,8 @@
 # A review comment keeps the thread to answer in: `reply_to` is the thread's first comment.
 [.[]
   | select(.user.login == $owner)
+  # A comment that ends in Claude Code's footer was written by an agent from the owner's account: it is not the owner's request.
+  | select(.body | test("(^|\\n)[\\W_]*generated (with|by) \\[claude code\\]\\([^)]*\\)[\\W_]*$"; "i") | not)
   | select(.body | test("@\($bot)(?![A-Za-z0-9-])|(^|\n)[\\s\\p{Cf}]*/bot(?![A-Za-z0-9_-])"; "i"))
   | (.pull_request_review_id != null) as $review
   | {
