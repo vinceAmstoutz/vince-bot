@@ -2,14 +2,18 @@
 #   repository.pullRequests.nodes[] { author { login } reviewThreads.nodes[] { isResolved isOutdated path
 #     comments.nodes[] { author { login } createdAt body reactions.nodes[] { content createdAt user { login } } } } }
 # Args: --arg bot <app slug> --arg owner <login> --arg since <ISO 8601 date>
-# Only the owner's reactions and replies are feedback: what anyone else wrote is dropped.
+# Only the owner's reactions and replies are feedback: what anyone else wrote is dropped, an agent writing from the owner's account included.
 # A thread counts when the owner commented or reacted in it since the given date.
 # A "bot-finding" is a thread the bot's review opened and the owner reacted or replied to.
 # An "owner-comment" is a thread the owner opened on a pull request the bot wrote.
 def is_bot: . == $bot or . == ($bot + "[bot]");
+# A comment from the owner's account that ends in Claude Code's footer was written by an agent: it is not feedback.
+def by_agent: .author.login == $owner and (.body | test("(^|\\n)[\\W_]*generated (with|by) \\[claude code\\]\\([^)]*\\)[\\W_]*$"; "i"));
 [.data.repository.pullRequests.nodes[]
   | (.author.login | is_bot) as $by_bot
   | .reviewThreads.nodes[]
+  | select(.comments.nodes[0] | by_agent | not)
+  | .comments.nodes |= map(select(by_agent | not))
   | .comments.nodes[0] as $first
   | select(any(.comments.nodes[], $first.reactions.nodes[]; (.author.login // .user.login) == $owner and .createdAt >= $since))
   | {
