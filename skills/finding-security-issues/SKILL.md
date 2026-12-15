@@ -1,11 +1,11 @@
 ---
 name: finding-security-issues
-description: "Finds exploitable security weaknesses in a web application across the OWASP Top 10, with Symfony-specific checks, and traces each one from the attacker's input to its impact. ALWAYS load when auditing a repository for security, when triaging the security auditor's report, and when a pull request under review touches authentication, access control, input handling, output escaping, secrets, configuration, dependencies or CI workflows. DO NOT report a weakness without this skill: an untraced finding is dropped, and a finding posted in public discloses the vulnerability. SKIP for a bug no attacker can use (use `finding-bugs`)."
+description: "Finds exploitable security weaknesses in a web or mobile application across the OWASP Top 10, with Symfony and Flutter checks, and traces each one from the attacker's input to its impact. ALWAYS load when auditing a repository for security, when triaging the security auditor's report, and when a pull request under review touches authentication, access control, input handling, output escaping, secrets, configuration, dependencies or CI workflows. DO NOT report a weakness without this skill: an untraced finding is dropped, and a finding posted in public discloses the vulnerability. SKIP for a bug no attacker can use (use `finding-bugs`)."
 ---
 
 # Finding security issues
 
-Report only what you can show to be exploitable or clearly unsafe, with the path from the attacker's input to the impact. In a checkout, load the `working-in-a-repository` skill first. In a Symfony application, also read [symfony.md](references/symfony.md): the entry points, sinks and guards the framework adds.
+Report only what you can show to be exploitable or clearly unsafe, with the path from the attacker's input to the impact. In a checkout, load the `working-in-a-repository` skill first. In a Symfony application, also read [symfony.md](references/symfony.md): the entry points, sinks and guards the framework adds. In a Flutter app, also read [flutter.md](references/flutter.md): a mobile client runs on a device the attacker holds, so it adds the OWASP Mobile Top 10 to the web checklist.
 
 ## Never disclose in public
 
@@ -26,7 +26,7 @@ In a pull request review, map only the entry points the diff adds or reaches.
 
 ## Checklist
 
-Work through every check, in this order: one per category of the OWASP Top 10:2025. Note `none found` for a check with no result. Never skip one. In a Symfony application, also apply each section of [symfony.md](references/symfony.md) that matches a surface of the map.
+Work through every check, in this order: one per category of the OWASP Top 10:2025. Note `none found` for a check with no result. Never skip one. In a Symfony application, also apply each section of [symfony.md](references/symfony.md) that matches a surface of the map. In a Flutter app, also walk through every section of [flutter.md](references/flutter.md).
 
 1. **A01:2025 Broken access control**: every entry point that reads or changes data enforces who may do it (`#[IsGranted]`, voters, `access_control`, firewalls). Look for an id taken from the request with no ownership check (IDOR), a list or search not scoped to the user, an admin or debug route reachable in production, a broad rule in `security.yaml` that shadows a strict one below it, a voter that grants by default or checks a role where the resource needs an ownership check, a sensitive field (password hash, token, internal id) serialized to someone who should not see it, a state-changing form or endpoint without CSRF protection, a state change on GET, an open redirect (`redirect($request->get('url'))`), and SSRF in a feature that fetches a user-supplied URL, including the redirects it follows.
 2. **A02:2025 Security misconfiguration**: `APP_DEBUG` or the profiler enabled in production, permissive CORS (any origin with credentials, an origin regex not anchored), missing security headers (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`), a Content Security Policy that is missing or allows `unsafe-inline` or `unsafe-eval`, cookies without `Secure`, `HttpOnly` and `SameSite` (the remember-me cookie too), trusted proxies set to any address, no trusted hosts while absolute URLs are built from the request, an XML parser that loads external entities (XXE), a firewall with `security: false` over a protected path.
