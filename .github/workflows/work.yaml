@@ -251,6 +251,7 @@ jobs:
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ inputs.repository }}
+          permission-checks: write
           permission-contents: write
           permission-issues: write
           permission-pull-requests: write
@@ -269,6 +270,7 @@ jobs:
           REFERENCE: ${{ inputs.reference }}
           TITLE: ${{ steps.context.outputs.title }}
           REPLY_TO: ${{ inputs.reply-to }}
+          REQUEST: ${{ inputs.request }}
           BUGSINK_URL: ${{ vars.BOT_BUGSINK_URL }}
           BUGSINK_TOKEN: ${{ secrets.BUGSINK_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -309,6 +311,12 @@ jobs:
             git -C target reset -q --soft "$HEAD"
           fi
           if [ -z "$(git -C target status --porcelain)" ]; then
+            if [ "$KIND" = pull-request ] && [ -z "$REQUEST" ] && [ -z "$REPLY_TO" ]; then
+              # A red pull request that needs no change gets no comment: this check marks its commit as handled for the sweep.
+              gh api "repos/$REPO/check-runs" -f name='Bot fix' -f head_sha="$HEAD" -f status=completed -f conclusion=neutral \
+                -f "output[title]=No change needed" -f "output[summary]=$summary" --silent
+              exit 0
+            fi
             report "$summary"
             exit 0
           fi

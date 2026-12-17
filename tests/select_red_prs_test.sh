@@ -15,4 +15,7 @@ selected=$(printf '%s' "$prs" | jq -c --arg owner owner --arg bot my-bot -f "$ro
 [ "$(printf '%s' "$selected" | jq -r '[.[].number] | join(",")')" = 1,5,7 ] || fail "selected $(printf '%s' "$selected" | jq -c '[.[].number]')"
 [ "$(printf '%s' "$selected" | jq -c '.[0]')" = '{"number":1,"headRefName":"b1","headRefOid":"sha1"}' ] || fail 'shape'
 
+superseded='[{"number":9,"headRefName":"b9","headRefOid":"sha9","author":{"login":"owner"},"isCrossRepository":false,"statusCheckRollup":[{"__typename":"CheckRun","workflowName":"CI","name":"lint","status":"COMPLETED","conclusion":"FAILURE","startedAt":"2026-01-01T10:00:00Z"},{"__typename":"CheckRun","workflowName":"CI","name":"lint","status":"COMPLETED","conclusion":"SUCCESS","startedAt":"2026-01-01T10:01:00Z"}],"commits":[{"authors":[{"login":"owner","email":"o@x"}]}]}]'
+[ "$(printf '%s' "$superseded" | jq -c --arg owner owner --arg bot my-bot -f "$root/scripts/select-red-prs.jq")" = '[]' ] || fail 'a failure superseded by a later run of the same check'
+
 echo 'select_red_prs_test: ok'

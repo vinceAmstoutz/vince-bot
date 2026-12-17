@@ -243,7 +243,9 @@ jobs:
               head_date=$(printf '%s' "$prs" | jq -r --argjson n "$number" '.[] | select(.number == $n) | .commits[-1].committedDate')
               last_attempt=$(gh api "repos/$OWNER/$repo/issues/$number/comments" --paginate \
                 | jq -rs --arg bot "$SLUG[bot]" '[add[] | select(.user.login == $bot) | .created_at] | max // ""')
-              if [ -n "$last_attempt" ] && [[ "$last_attempt" > "$head_date" ]]; then
+              head_sha=$(printf '%s' "$prs" | jq -r --argjson n "$number" '.[] | select(.number == $n) | .headRefOid')
+              handled=$(gh api "repos/$OWNER/$repo/commits/$head_sha/check-runs?check_name=Bot%20fix" --jq .total_count)
+              if [ "$handled" != 0 ] || { [ -n "$last_attempt" ] && [[ "$last_attempt" > "$head_date" ]]; }; then
                 echo "Skipped a pull request the bot already handled at its current commit."
                 continue
               fi
