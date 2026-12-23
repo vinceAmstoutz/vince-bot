@@ -5,7 +5,7 @@ description: "Decides whether a comment from the bot would help the person who w
 
 # Answering issues
 
-A comment is for the person who wrote the issue: post one only when it gives them something they can use. Confirming a bug, restating its cause, summing the issue up or passing it to the owner is not the bot's role. When in doubt, draft nothing.
+A comment is for the person who wrote the issue: post one only when it gives them something they can use. Confirming a bug, restating its cause, summing the issue up or passing it to the owner is not the bot's role: it notifies the author for nothing, and that noise is worse than silence. When in doubt, draft nothing.
 
 ## 1. Decide
 
