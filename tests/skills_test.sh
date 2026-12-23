@@ -107,4 +107,12 @@ printf '%s' "$example" | jq -e '(.summary | type == "string") and (.comments | l
 printf '%s' "$example" | jq -e 'all(.comments[]; .body | test("^(🟠 major|⚪ nit): "))' > /dev/null \
   || fail 'reviewing-pull-requests: every comment of the review.json example starts with its severity'
 
+# Confirming a bug is the owner's role: a complete report the bot cannot solve for its reporter gets no comment.
+grep -qE '^\| A complete bug report .*\| Nothing\. +\|$' "$root/skills/answering-issues/SKILL.md" \
+  || fail 'answering-issues: a complete bug report the bot cannot solve must get no comment'
+
+# The bot comments on an issue to help its reporter: it never comments to pass the issue to the owner.
+! grep -qiE 'handover|hand (it|the issue)( over)? ' "$root/skills/answering-issues/SKILL.md" \
+  || fail 'answering-issues: the bot must stay silent instead of handing an issue to the owner'
+
 echo 'skills_test: ok'
