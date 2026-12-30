@@ -96,9 +96,13 @@ jobs:
         id: audit
         if: matrix.stack == 'symfony'
         continue-on-error: true
-        uses: vinceamstoutz/symfony-security-auditor@2423ace629ee2e607a3bc65ffb9cc9a4bbe31df1 # 1.22.1
+        uses: vinceamstoutz/symfony-security-auditor@40b47f1bcc34dfc32b6f4806fe759b99f6319607 # 1.24.2
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.BOT_ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.BOT_ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.BOT_ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.BOT_ANTHROPIC_WORKSPACE_ID }}
         with:
           mode: standalone
           working-directory: target
