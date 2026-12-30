@@ -12,6 +12,6 @@ effort=$(defaults effort BOT_REVIEW_EFFORT)
 [ "$effort" = high,high ] || fail "effort of the review and of its check: $effort"
 
 model=$(defaults model BOT_REVIEW_MODEL)
-[ "$model" = opus,opus ] || fail "model of the review and of its check: $model"
+[ "$model" = sonnet,sonnet ] || fail "model of the review and of its check: $model"
 
 echo 'review_defaults_test: ok'
