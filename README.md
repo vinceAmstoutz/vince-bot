@@ -71,7 +71,7 @@ Agents never push to a default branch: they push a branch and open its pull requ
    - variables `BOT_CLIENT_ID`, `BOT_REPOSITORIES` (comma-separated names) and `BOT_REPORTS_REPOSITORY` (the name of a private repository of the owner, where the audits post their summaries);
    - secrets `BOT_PRIVATE_KEY` and `BOT_MEMORY_KEY` (any long random string, such as the output of `openssl rand -base64 32`; keep a copy, it decrypts the audits' summaries on the owner's machine);
    - Claude access, one of: Anthropic workload identity federation (no stored key: a rule trusting this repository's `main` branch, then the `BOT_ANTHROPIC_FEDERATION_RULE_ID`, `BOT_ANTHROPIC_ORGANIZATION_ID`, and optionally `BOT_ANTHROPIC_SERVICE_ACCOUNT_ID` and `BOT_ANTHROPIC_WORKSPACE_ID` variables), the `CLAUDE_CODE_OAUTH_TOKEN` secret (from `claude setup-token`, billed to the subscription) or the `ANTHROPIC_API_KEY` secret. A stored credential is used first; when it is refused or exhausted (usage limit, expired token) and federation is configured, the bot retries through federation automatically;
-   - for the security audit: the `ANTHROPIC_API_KEY` secret, which the auditor needs;
+   - for the security audit of Symfony repositories: the federation variables above or the `ANTHROPIC_API_KEY` secret, since the auditor cannot use `CLAUDE_CODE_OAUTH_TOKEN`; the key wins when both are set;
    - for production errors: the `BOT_BUGSINK_URL` variable (such as `https://example.bugsink.com`), the `BOT_BUGSINK_PROJECTS` variable mapping repositories to Bugsink project ids (`my-repository=1,other=2`) and the `BUGSINK_TOKEN` secret (a Bugsink API token with `issues:read`, `events:read` and `issues:comment`);
    - for slow pages: the `BOT_SITES` variable mapping repositories to sites (`my-repository=https://example.com`), and optionally `BOT_SLOW_TTFB_MS` (800) and `BOT_SLOW_TOTAL_MS` (1500);
    - optional: `BOT_WORK_MODEL`, `BOT_REVIEW_MODEL`, `BOT_REVIEW_EFFORT`.
@@ -82,4 +82,4 @@ Agents never push to a default branch: they push a branch and open its pull requ
 
 `sh tests/<name>_test.sh` runs the tests of the scripts in [`scripts/`](scripts/). `sh tests/skills_test.sh` checks the [skills](skills/): their frontmatter, their links and the review example.
 
-Dependabot opens a pull request here when a new version of the Symfony Security Auditor is released, so `security-audit.yaml` keeps up with it.
+`security-audit.yaml` always downloads the latest release of the Symfony Security Auditor. Dependabot opens a pull request here to update the pinned action that runs it.
