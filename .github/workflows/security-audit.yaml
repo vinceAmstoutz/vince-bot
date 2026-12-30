@@ -113,6 +113,8 @@ jobs:
           format: json
           output: ${{ runner.temp }}/security-report.json
           fail-on-incomplete: "false"
+          # This log is public and the auditor prints each finding with its file and line: only the report may hold them.
+          extra-args: --quiet
 
       - name: Gather the context
         id: context
