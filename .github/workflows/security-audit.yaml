@@ -92,6 +92,10 @@ jobs:
           path: target
           persist-credentials: false
 
+      - name: Prepare the Symfony Security Auditor
+        if: matrix.stack == 'symfony'
+        run: sh bot/scripts/prepare-auditor.sh target "$RUNNER_TEMP/security-report.json"
+
       - name: Run the Symfony Security Auditor
         id: audit
         if: matrix.stack == 'symfony'
@@ -127,6 +131,7 @@ jobs:
             exit 0
           fi
           test -s "$RUNNER_TEMP/security-report.json" || { echo '::error::the auditor wrote no report'; exit 1; }
+          jq -e -f bot/scripts/auditor-report.jq "$RUNNER_TEMP/security-report.json" > /dev/null || { echo '::error::the auditor analyzed no file, see its step above'; exit 1; }
           cp "$RUNNER_TEMP/security-report.json" "$RUNNER_TEMP/context/security-report.json"
           printf 'Triage the security auditor report of this repository.\n' > "$RUNNER_TEMP/context/request.md"
 
