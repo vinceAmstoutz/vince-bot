@@ -31,7 +31,7 @@ Every job works inside a checkout of the target repository, so Claude Code follo
 
 ## Privacy
 
-This repository is public, its run logs too, while some watched repositories are private. So the agents' output never reaches the logs (it stays in files on the runner), the workflows print no link, title or text from the watched repositories, and the bot's [`memory/`](memory/) is committed only encrypted with the `BOT_MEMORY_KEY` secret. Repository names and issue or pull request numbers can still appear in job names and logs.
+This repository is public, its run logs too, while some watched repositories are private. So the output of the agents and of the Symfony Security Auditor never reaches the logs (it stays in files on the runner), the workflows print no link, title or text from the watched repositories, and the bot's [`memory/`](memory/) is committed only encrypted with the `BOT_MEMORY_KEY` secret. Repository names and issue or pull request numbers can still appear in job names and logs.
 
 A security finding on a public repository never becomes an issue there. The weekly and security audits write it in their summary, beside the verdict on every candidate, and [`scripts/owner-summary.sh`](scripts/owner-summary.sh) takes that summary off the runner in two ways only:
 
