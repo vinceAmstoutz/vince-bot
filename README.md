@@ -81,3 +81,5 @@ Agents never push to a default branch: they push a branch and open its pull requ
 ## Development
 
 `sh tests/<name>_test.sh` runs the tests of the scripts in [`scripts/`](scripts/). `sh tests/skills_test.sh` checks the [skills](skills/): their frontmatter, their links and the review example.
+
+Dependabot opens a pull request here when a new version of the Symfony Security Auditor is released, so `security-audit.yaml` keeps up with it.
