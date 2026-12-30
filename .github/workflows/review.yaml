@@ -180,8 +180,8 @@ jobs:
           organization-id: ${{ vars.BOT_ANTHROPIC_ORGANIZATION_ID }}
           service-account-id: ${{ vars.BOT_ANTHROPIC_SERVICE_ACCOUNT_ID }}
           workspace-id: ${{ vars.BOT_ANTHROPIC_WORKSPACE_ID }}
-          model: ${{ vars.BOT_REVIEW_MODEL || 'sonnet' }}
-          effort: ${{ vars.BOT_REVIEW_EFFORT || 'medium' }}
+          model: ${{ vars.BOT_REVIEW_MODEL || 'opus' }}
+          effort: ${{ vars.BOT_REVIEW_EFFORT || 'high' }}
           required-output: review.json
           max-turns: "80"
 
@@ -199,8 +199,8 @@ jobs:
           organization-id: ${{ vars.BOT_ANTHROPIC_ORGANIZATION_ID }}
           service-account-id: ${{ vars.BOT_ANTHROPIC_SERVICE_ACCOUNT_ID }}
           workspace-id: ${{ vars.BOT_ANTHROPIC_WORKSPACE_ID }}
-          model: ${{ vars.BOT_REVIEW_MODEL || 'sonnet' }}
-          effort: ${{ vars.BOT_REVIEW_EFFORT || 'medium' }}
+          model: ${{ vars.BOT_REVIEW_MODEL || 'opus' }}
+          effort: ${{ vars.BOT_REVIEW_EFFORT || 'high' }}
           required-output: verdict.json
           max-turns: "40"
 
